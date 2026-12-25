@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "ميزان | MIZAN",
+  "short_name": "ميزان",
+  "description": "إدارة حسابات العملاء والديون والمدفوعات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#064e3b",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
