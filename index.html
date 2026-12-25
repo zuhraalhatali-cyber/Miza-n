@@ -228,15 +228,15 @@ const money=n=>Number(n||0).toFixed(3)+' ر.ع';
 const dateNow=()=>new Date().toLocaleString('ar-OM');
 const safe=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const err=(id,msg)=>$(id).textContent=msg||'';
-function show(id){['login','changePass','driver','customer'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
+function show(id){['login','driver','customer'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
 function due(c){return Math.max(0,Number(c.total||0)-Number(c.paid||0)-Number(c.reductions||0))}
 async function call(p){const {data,error}=await p;if(error)throw error;return data}
 
-function normalizePhone(value){let p=String(value||'').trim().replace(/[\\s()-]/g,'');if(/^\\d{8}$/.test(p))p='+968'+p;return p}
+function normalizePhone(value){let p=String(value||'').trim().replace(/[\s()-]/g,'');if(/^\d{8}$/.test(p))p='+968'+p;return p}
 async function sendLoginCode(){
  err('loginError','');
  const phone=normalizePhone($('loginPhone').value);
- if(!/^\\+[1-9]\\d{7,14}$/.test(phone))return err('loginError','أدخل رقم الهاتف بالصيغة الدولية، مثال: +968XXXXXXXX.');
+ if(!/^\+[1-9]\d{7,14}$/.test(phone))return err('loginError','أدخل رقم الهاتف بالصيغة الدولية، مثال: +968XXXXXXXX.');
  pendingPhone=phone;pendingRole=$('role').value;
  try{
   const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:pendingRole==='customer'}});
