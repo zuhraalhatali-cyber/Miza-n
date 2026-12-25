@@ -295,7 +295,7 @@ async function addCustomer(){
  const name=$('newName').value.trim(),no=$('newId').value.trim(),phone=normalizePhone($('newCustomerPhone').value),icon=$('newIcon').value.trim()||'👤';
  try{
   if(!name||!no||!phone)throw new Error('أدخل الاسم ورقم العميل ورقم الهاتف.');
-  if(!/^\\+[1-9]\\d{7,14}$/.test(phone))throw new Error('أدخل الهاتف بالصيغة الدولية، مثال +968XXXXXXXX.');
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error('أدخل الهاتف بالصيغة الدولية، مثال +968XXXXXXXX.');
   await call(sb.from('customers').insert({driver_id:user.id,name,customer_no:no,icon,phone_number:phone}));
   $('newName').value=$('newId').value=$('newCustomerPhone').value=$('newIcon').value='';
   err('addError','تمت إضافة العميل. يمكنه الآن الدخول برقم الهاتف ورمز SMS بعد تفعيل خدمة الرسائل.');
