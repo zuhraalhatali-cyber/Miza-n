@@ -164,11 +164,11 @@ footer{color:#718096}
 <h2>أهلاً بك في ميزان</h2><p class="subcopy">سجّل دخولك لمتابعة الحسابات والمدفوعات بكل سهولة.</p>
 <div class="grid">
 <div><label>نوع الحساب</label><select id="role" onchange="switchLoginMode()"><option value="driver">السائق</option><option value="customer">العميل</option></select></div>
-<div><label>رقم الهاتف</label><input id="loginPhone" type="tel" inputmode="tel" placeholder="+968XXXXXXXX" autocomplete="tel"></div>
+<div><label>البريد الإلكتروني</label><input id="loginEmail" type="email" inputmode="email" placeholder="name@example.com" autocomplete="username"></div>
+<div><label>كلمة المرور</label><input id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password"></div>
 </div>
-<div class="actions"><button class="primary" onclick="sendLoginCode()">دخول حقيقي (يتطلب تحقق)</button><button class="primary" onclick="enterDemo()">دخول تجريبي دون تحقق</button></div>
-<div id="otpArea" class="hidden"><label>رمز التحقق المرسل برسالة SMS</label><input id="loginOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل رمز التحقق"><div class="actions"><button class="primary" onclick="verifyLoginCode()">تحقق ودخول</button></div></div>
-<p class="notice" id="loginHelp">السائق والعميل يسجلان الدخول برقم الهاتف فقط.</p>
+<div class="actions"><button class="primary" onclick="loginNow()">دخول بالبريد وكلمة المرور</button><button class="mutedbtn" onclick="resetLoginPassword()">نسيت كلمة المرور؟</button><button class="primary" onclick="enterDemo()">دخول تجريبي</button></div>
+<p class="notice" id="loginHelp">أدخل البريد الإلكتروني وكلمة المرور للحساب المسجل مسبقاً.</p>
 <div id="loginError" class="notice" style="color:#b42318"></div>
 </section>
 
@@ -232,7 +232,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://ingxdolexilgguqkxoxk.supabase.co';
 const SUPABASE_KEY='sb_publishable_YJ2IeGfNqRsduntCXIQ0Ig_VJelGEBt';
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null, role=null, driverId=null, selected=null, customerRows=[], pendingPhone=null, pendingRole=null, currentCustomerId=null, customerDriverId=null;
+let user=null, role=null, driverId=null, selected=null, customerRows=[], currentCustomerId=null, customerDriverId=null;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toFixed(3)+' ر.ع';
 const dateNow=()=>new Date().toLocaleString('ar-OM');
@@ -242,52 +242,36 @@ function show(id){['login','driver','customer'].forEach(x=>$(x).classList.add('h
 function due(c){return Math.max(0,Number(c.total||0)-Number(c.paid||0)-Number(c.reductions||0))}
 async function call(p){const {data,error}=await p;if(error)throw error;return data}
 
-function normalizePhone(value){let p=String(value||'').trim().replace(/[\s()-]/g,'');if(/^\d{8}$/.test(p))p='+968'+p;return p}
-async function sendLoginCode(){
+async function loginNow(){
  err('loginError','');
- const phone=normalizePhone($('loginPhone').value);
- if(!/^\+[1-9]\d{7,14}$/.test(phone))return err('loginError','أدخل رقم الهاتف بالصيغة الدولية، مثال: +968XXXXXXXX.');
- pendingPhone=phone;pendingRole=$('role').value;
+ const email=$('loginEmail').value.trim().toLowerCase(),password=$('loginPassword').value;
+ if(!email||!password)return err('loginError','أدخل البريد الإلكتروني وكلمة المرور.');
  try{
-  const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:pendingRole==='customer'}});
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error)throw error;
-  $('otpArea').classList.remove('hidden');
-  err('loginError','تم طلب رمز التحقق. أدخل الرمز الذي يصلك برسالة SMS.');
- }catch(e){err('loginError','تعذر إرسال الرمز: '+e.message+' — يجب تفعيل مزود رسائل SMS في Supabase.')}
-}
-async function verifyLoginCode(){
- err('loginError','');
- const token=$('loginOtp').value.trim();
- if(!pendingPhone||!token)return err('loginError','أدخل رقم الهاتف ورمز التحقق أولاً.');
- try{
-  const {data,error}=await sb.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
-  if(error)throw error;
-  if(pendingRole==='driver'){
-   const d=await sb.from('drivers').select('user_id').eq('user_id',data.user.id).eq('phone_number',pendingPhone).maybeSingle();
-   if(d.error)throw d.error;
-   if(!d.data){await sb.auth.signOut();throw new Error('تم التحقق من الهاتف، لكن حساب السائق الحالي غير مربوط بهذا الرقم. يلزم ربطه من الإدارة قبل الدخول.')}
-   await enter(data.user,'driver');return;
-  }
-  const c=await sb.from('customers').select('id,auth_user_id').eq('phone_number',pendingPhone).maybeSingle();
-  if(c.error)throw c.error;
-  if(!c.data){await sb.auth.signOut();throw new Error('هذا الرقم غير مسجل لدى أي سائق. اطلب من السائق إضافته أولاً.')}
-  if(c.data.auth_user_id&&c.data.auth_user_id!==data.user.id){await sb.auth.signOut();throw new Error('هذا الرقم مرتبط بحساب عميل آخر. تواصل مع السائق.')}
-  if(!c.data.auth_user_id){
-   const linked=await sb.from('customers').update({auth_user_id:data.user.id}).eq('id',c.data.id).is('auth_user_id',null).select('id').maybeSingle();
-   if(linked.error)throw linked.error;
-   if(!linked.data){await sb.auth.signOut();throw new Error('تعذر ربط الحساب. أعد المحاولة أو تواصل مع السائق.')}
-  }
-  await enter(data.user,'customer');
- }catch(e){err('loginError',e.message)}
+  const d=await sb.from('drivers').select('user_id').eq('user_id',data.user.id).maybeSingle();
+  if(d.error)throw d.error;
+  if(d.data){await enter(data.user,'driver');return;}
+  const customer=await sb.from('customers').select('id').eq('auth_user_id',data.user.id).maybeSingle();
+  if(customer.error)throw customer.error;
+  if(customer.data){await enter(data.user,'customer');return;}
+  await sb.auth.signOut();
+  throw new Error('تم تسجيل الدخول، لكن هذا البريد غير مرتبط بحساب سائق أو عميل في ميزان. تواصل مع مسؤول الحساب لربطه بأمان.');
+ }catch(e){err('loginError','تعذر تسجيل الدخول: '+e.message);}
 }
 function switchLoginMode(){
- $('otpArea').classList.add('hidden');
- $('loginHelp').textContent=$('role').value==='driver'?'دخول السائق برقم الهاتف ورمز SMS. يجب أن يكون الرقم مربوطاً بحسابه مسبقاً.':'دخول العميل برقم الهاتف ورمز SMS. يجب أن يكون الرقم مسجلاً لدى السائق.';
+ $('loginHelp').textContent=$('role').value==='driver'?'أدخل البريد الإلكتروني وكلمة المرور لحساب السائق.':'أدخل البريد الإلكتروني وكلمة المرور لحساب العميل المرتبط مسبقاً.';
  err('loginError','');
 }
-async function loginNow(){await sendLoginCode()}
-async function registerCustomer(){await sendLoginCode()}
-async function registerDriver(){await sendLoginCode()}
+async function resetLoginPassword(){
+ const email=$('loginEmail').value.trim().toLowerCase();
+ if(!email)return err('loginError','أدخل بريدك الإلكتروني أولاً لاستعادة كلمة المرور.');
+ try{
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)throw error;
+  err('loginError','إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.');
+ }catch(e){err('loginError','تعذر طلب الاستعادة: '+e.message);}
+}
 async function enter(u,r){user=u;role=r;driverId=r==='driver'?u.id:null;if(r==='driver'){show('driver');await renderDriver()}else{show('customer');await renderCustomer()}}
 async function logout(){await sb.auth.signOut();user=null;role=null;selected=null;show('login')}
 
@@ -324,7 +308,7 @@ async function rolloverYear(){const from=Number($('archiveYear').value||new Date
 async function saveNewPass(){err('passError','تغيير كلمة المرور يتم من إعدادات الحساب أو عبر استعادة كلمة المرور بالبريد الإلكتروني.')}
 window.loginNow=loginNow;window.switchLoginMode=switchLoginMode;window.sendLoginCode=sendLoginCode;window.verifyLoginCode=verifyLoginCode;window.registerDriver=registerDriver;window.registerCustomer=registerCustomer;window.logout=logout;window.addCustomer=addCustomer;window.renderCustomers=renderCustomers;window.openManage=openManage;window.closeManage=closeManage;window.addDebt=addDebt;window.addPayment=addPayment;window.reduceDebt=reduceDebt;window.markPaid=markPaid;window.saveIcon=saveIcon;window.renderArchive=renderArchive;window.rolloverYear=rolloverYear;
 const yearSel=$('archiveYear');for(let y=new Date().getFullYear()+2;y>=2020;y--){const o=document.createElement('option');o.value=y;o.textContent=y;yearSel.appendChild(o)}
-sb.auth.getSession().then(async ({data})=>{if(data.session){const u=data.session.user;const d=await sb.from('drivers').select('user_id').eq('user_id',u.id).maybeSingle();if(d.error)throw d.error;if(d.data){const dp=await sb.from('drivers').select('phone_number').eq('user_id',u.id).maybeSingle();if(dp.data?.phone_number){await enter(u,'driver');return}}const c=await sb.from('customers').select('id').eq('auth_user_id',u.id).maybeSingle();if(c.error)throw c.error;if(c.data){await enter(u,'customer');return}show('login');err('loginError','الجلسة موجودة لكن الحساب غير مرتبط. سجّل الدخول برقم الهاتف.');}});
+sb.auth.getSession().then(async ({data})=>{if(data.session){const u=data.session.user;const d=await sb.from('drivers').select('user_id').eq('user_id',u.id).maybeSingle();if(d.error)throw d.error;if(d.data){await enter(u,'driver');return}const c=await sb.from('customers').select('id').eq('auth_user_id',u.id).maybeSingle();if(c.error)throw c.error;if(c.data){await enter(u,'customer');return}show('login');err('loginError','الجلسة موجودة لكن الحساب غير مرتبط في ميزان. تواصل مع المسؤول لربطها.');}});
 </script>
 <script>
 let demoRows=[{id:1,name:"أحمد (تجريبي)",no:"101",debt:25,paid:10,history:["دين تجريبي 25.000","دفعة تجريبية 10.000"]},{id:2,name:"سالم (تجريبي)",no:"102",debt:12.5,paid:2.5,history:["دين تجريبي 12.500","دفعة تجريبية 2.500"]}],demoPick=null,demoId=3;
