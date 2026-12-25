@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zuhraalhatali-cyber.github.io/Miza-n/sitemap.xml
