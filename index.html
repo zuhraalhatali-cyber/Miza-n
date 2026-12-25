@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#064e3b">
+<meta name="description" content="ميزان لإدارة حسابات العملاء والديون والمدفوعات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>ميزان | MIZAN — الإصدار 0.9</title>
+<style>
+:root{--green:#064e3b;--green2:#087f5b;--gold:#d6b45b;--bg:#f3f7f4;--ink:#18352b;--muted:#6b7c74;--line:#dce8e0;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(125deg,#043d2e,#087f5b);color:white;padding:22px 18px 26px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:850px;margin:auto;padding:0 14px}header .brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:15px;background:#ffffff18;border:1px solid #ffffff50;display:grid;place-items:center;font-size:28px}
+h1{font-size:25px;margin:0}header p{margin:5px 0 0;color:#d5eee3;font-size:13px}
+main{max-width:850px;margin:20px auto;padding:0 14px 45px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;margin:13px 0;box-shadow:0 5px 18px #1235220a}
+h2{font-size:18px;margin:0 0 14px;color:var(--green)}h3{font-size:16px;margin:0 0 9px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd9d0;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+button{border:0;border-radius:10px;padding:12px 15px;font:inherit;font-weight:bold;cursor:pointer}
+.primary{background:var(--green2);color:white}.gold{background:#f4e8c6;color:#594516}.danger{background:#fff0ef;color:var(--red);border:1px solid #f2c9c5}.mutedbtn{background:#edf3ef;color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:115px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.stat{background:#f1f7f3;border:1px solid var(--line);padding:13px;border-radius:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{border-radius:99px;padding:5px 10px;font-size:12px;background:#edf3ef;color:var(--green);white-space:nowrap}.paid{background:#e3f5e9;color:#16723d}.due{background:#fff4dc;color:#8a5a00}
+.customer{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin:9px 0;background:white}.avatar{width:42px;height:42px;border-radius:12px;background:#e7f2eb;display:grid;place-items:center;font-size:22px}
+.customer-info{flex:1;min-width:0}.customer-info b{display:block}.customer-info small{color:var(--muted)}
+.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.7}.warn{background:#fff8e8;border:1px solid #f0dfb4;padding:12px;border-radius:12px;color:#71551a;font-size:13px;line-height:1.7}
+.history{border-top:1px solid var(--line);padding:10px 0;font-size:13px}.history small{display:block;color:var(--muted);margin-top:4px}
+.amount{font-size:29px;font-weight:bold;color:var(--green)}.topline{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
+@media(max-width:480px){.card{padding:14px}.customer{align-items:flex-start}.customer .actions{width:100%}.row.mobile{align-items:flex-start;flex-direction:column}}
+</style>
+
+<style>
+body{background:radial-gradient(ellipse at 85% 0%,#e2f0e7 0%,#f4f8f5 42%,#eef4f0 100%)}
+header{background:linear-gradient(125deg,#032f24 0%,#075b43 55%,#0b8060 100%);box-shadow:0 8px 28px #073c2c25}
+.logo{box-shadow:inset 0 0 0 1px #ffffff25,0 5px 14px #001c1425}
+.card{box-shadow:0 8px 26px #103c2a0b;border-color:#d8e6dd}
+button{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.98)}
+.primary{box-shadow:0 4px 10px #087f5b2a}
+.stat{background:linear-gradient(145deg,#f7fbf8,#edf6f0)}
+input:focus,select:focus{outline:2px solid #70b89a;outline-offset:1px;border-color:#087f5b}
+.customer{box-shadow:0 3px 10px #12352208}
+@media(min-width:700px){main{padding-top:10px}.card{padding:21px}}
+</style>
+
+
+<style>
+:root{
+ --green:#087f5b;--green-dark:#064e3b;--gold:#c89b3c;--gold-soft:#fff5dc;
+ --navy:#243b63;--navy-soft:#edf2fb;--teal:#138a91;--teal-soft:#e5f6f5;
+ --violet:#7556a8;--violet-soft:#f1ebfa;--coral:#c96850;--coral-soft:#fff0eb;
+ --blue:#3977b8;--blue-soft:#eaf3fc;--bg:#f5f7fb;--ink:#243247;--muted:#718096;
+ --line:#e1e7ef;--white:#fff;--red:#b42318;
+}
+body{background:linear-gradient(135deg,#f5f8f7 0%,#f2f5fb 52%,#fbf7ef 100%);color:var(--ink)}
+header{background:linear-gradient(115deg,#063e35 0%,#087f78 52%,#304d79 100%);border-bottom:4px solid var(--gold)}
+header p{color:#e3f4ef}
+.logo{background:linear-gradient(145deg,#d8b45c,#f4df9e);color:#174b40;border:2px solid #fff8df;box-shadow:0 5px 15px #061f1938}
+.card{border:1px solid var(--line);box-shadow:0 9px 26px #233c5b0c;background:rgba(255,255,255,.96)}
+h2{color:var(--navy)}
+h3{color:var(--teal)}
+.stat{background:linear-gradient(145deg,#f7fbff,#edf5f7);border-color:#dce8ee}
+.stat:nth-child(3n+1){background:linear-gradient(145deg,#fffaf0,#fff2d8);border-color:#f0dfb8}
+.stat:nth-child(3n+2){background:linear-gradient(145deg,#f2f0fb,#e9e5f7);border-color:#ded6f0}
+.stat:nth-child(3n){background:linear-gradient(145deg,#effaf7,#e1f4ee);border-color:#cfe9dc}
+.stat strong{color:var(--navy)}
+.primary{background:linear-gradient(120deg,#087f5b,#0b8c83);color:#fff;box-shadow:0 5px 13px #087f5b25}
+.gold{background:linear-gradient(120deg,#f7e7b8,#f2d88d);color:#624815;border:1px solid #e8ce83}
+.mutedbtn{background:var(--navy-soft);color:var(--navy);border:1px solid #d9e3f3}
+.danger{background:var(--coral-soft);color:#a74632;border:1px solid #f2c9bd}
+.pill{background:var(--blue-soft);color:var(--blue)}
+.paid{background:#e4f6eb;color:#187346}
+.due{background:#fff3d8;color:#93610b}
+.avatar{background:linear-gradient(145deg,#fff2d0,#f4dfaa);color:#73551c;border:1px solid #ead49b}
+.customer{border-color:#e3e9ef;background:#fff}
+.customer:nth-child(4n+1) .avatar{background:linear-gradient(145deg,#e5f4ef,#cde9dd);border-color:#c8e5d8}
+.customer:nth-child(4n+2) .avatar{background:linear-gradient(145deg,#f0eafa,#dfd2f1);border-color:#d8c9ed}
+.customer:nth-child(4n+3) .avatar{background:linear-gradient(145deg,#e7f2fc,#d2e5f8);border-color:#c8def3}
+.customer:nth-child(4n) .avatar{background:linear-gradient(145deg,#fff0e9,#f8d9cc);border-color:#f0cdbf}
+input:focus,select:focus{outline:2px solid #7dc8b0;outline-offset:1px;border-color:var(--teal)}
+.warn{background:linear-gradient(120deg,#fff8e8,#fff1e5);border-color:#f0d8a9;color:#76551a}
+.history{border-color:#e8edf2}
+.history:nth-child(odd){background:#fafcff;border-radius:8px;padding-inline:9px}
+.notice{color:#748296}
+button{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button:hover{filter:brightness(.98);box-shadow:0 4px 12px #1e355015}
+@media(prefers-color-scheme:dark){
+ /* Keep the demo intentionally bright and readable on shared screens. */
+}
+</style>
+
+
+<style>
+:root{
+ --emerald:#087f5b;--mint:#19a889;--gold:#e0ad32;--amber:#f2a900;
+ --royal:#3156a6;--sky:#268acb;--cyan:#14a6b8;--purple:#8054bd;
+ --pink:#d94f91;--orange:#e97835;--coral:#d65b4a;--lime:#72a93b;
+ --ink:#1e2c42;--muted:#63748a;--line:#dce4ee;--bg:#f3f6fb;
+}
+body{background:
+ radial-gradient(circle at 5% 8%,#e5f8f2 0,transparent 26%),
+ radial-gradient(circle at 95% 18%,#fff0d5 0,transparent 24%),
+ radial-gradient(circle at 85% 88%,#eee8ff 0,transparent 26%),
+ #f4f7fb;color:var(--ink)}
+header{background:linear-gradient(110deg,#063d35 0%,#087f70 38%,#3156a6 75%,#8054bd 100%);border-bottom:5px solid var(--gold)}
+header p{color:#f1fbf7;font-weight:600}
+.logo{background:linear-gradient(145deg,#ffe08a,#e9ad2e);color:#174a40;border:2px solid #fff8dc;box-shadow:0 6px 18px #061f1938}
+h2{color:#24457e}
+h3{color:#087f78}
+.subcopy{font-size:13px;color:#718096;line-height:1.8;margin:-5px 0 14px}
+.card{border:1px solid #dce5ef;box-shadow:0 10px 28px #263d5c12;background:rgba(255,255,255,.97)}
+.card:nth-of-type(4n+1){border-top:4px solid var(--cyan)}
+.card:nth-of-type(4n+2){border-top:4px solid var(--purple)}
+.card:nth-of-type(4n+3){border-top:4px solid var(--gold)}
+.stat{position:relative;overflow:hidden;border:1px solid transparent;background:linear-gradient(145deg,#eaf8f5,#d9f1eb)}
+.stat:nth-child(3n+1){background:linear-gradient(145deg,#fff5d9,#ffe8ad);border-color:#f2d58a}
+.stat:nth-child(3n+2){background:linear-gradient(145deg,#e9f1ff,#d8e5ff);border-color:#c8d8fa}
+.stat:nth-child(3n){background:linear-gradient(145deg,#f1eaff,#e2d5fb);border-color:#d6c5f3}
+.stat strong{color:#243b63}
+.primary{background:linear-gradient(110deg,#087f5b,#13a58b 55%,#268acb);color:#fff;box-shadow:0 6px 15px #087f5b30}
+.gold{background:linear-gradient(110deg,#ffe59a,#f2b936);color:#5e4210;border:1px solid #e6c36a}
+.mutedbtn{background:linear-gradient(110deg,#e9f0ff,#e8e4fb);color:#3156a6;border:1px solid #d5def3}
+.danger{background:linear-gradient(110deg,#fff0eb,#ffe1e4);color:#ad3e45;border:1px solid #f1c4c5}
+.pill{background:#e4f2ff;color:#2868a8;font-weight:bold}
+.paid{background:#dff7e9;color:#167342}
+.due{background:#fff0c9;color:#895b00}
+.avatar{background:linear-gradient(145deg,#fff0c4,#f7d779);border:1px solid #ebd18b}
+.customer:nth-child(5n+1) .avatar{background:linear-gradient(145deg,#d9f6eb,#aee5d1);border-color:#9ddac2}
+.customer:nth-child(5n+2) .avatar{background:linear-gradient(145deg,#e8e1ff,#cfc0fa);border-color:#c0b0f1}
+.customer:nth-child(5n+3) .avatar{background:linear-gradient(145deg,#dceeff,#b8dcff);border-color:#a8d0f5}
+.customer:nth-child(5n+4) .avatar{background:linear-gradient(145deg,#ffe4ee,#ffc9dd);border-color:#f3b6ce}
+.customer:nth-child(5n) .avatar{background:linear-gradient(145deg,#fff0d9,#ffd7a8);border-color:#f0c58d}
+input:focus,select:focus{outline:3px solid #a4dfd1;outline-offset:1px;border-color:#14a6b8}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.03);transform:translateY(-1px);box-shadow:0 7px 16px #1e35501c}
+button:active{transform:scale(.98)}
+.customer{border-color:#e3e9f1;box-shadow:0 4px 13px #1e35500a}
+.history:nth-child(4n+1){border-right:4px solid var(--cyan)}
+.history:nth-child(4n+2){border-right:4px solid var(--purple)}
+.history:nth-child(4n+3){border-right:4px solid var(--gold)}
+.history:nth-child(4n){border-right:4px solid var(--mint)}
+.warn{background:linear-gradient(110deg,#fff7e5,#fff0e8);border:1px solid #f0d8a9;color:#76551a}
+footer{color:#718096}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<style>.authhint{font-size:12px;color:#64748b}.warn{margin-top:18px}.customer button{white-space:nowrap}</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><div class="logo">⚖️</div><div><h1>ميزان | MIZAN</h1><p>كل حساب أوضح… وكل دفعة في مكانها ✨</p></div></div></div></header>
+<main>
+<section id="login" class="card">
+<h2>أهلاً بك في ميزان</h2><p class="subcopy">سجّل دخولك لمتابعة الحسابات والمدفوعات بكل سهولة.</p>
+<div class="grid">
+<div><label>نوع الحساب</label><select id="role"><option value="driver">السائق</option><option value="customer">العميل</option></select></div>
+<div><label>البريد الإلكتروني</label><input id="loginId" type="email" placeholder="أدخل بريدك الإلكتروني" autocomplete="username"></div>
+<div><label>كلمة المرور</label><input id="loginPass" type="password" placeholder="كلمة المرور"></div>
+</div>
+<div class="actions"><button class="primary" onclick="loginNow()">دخول</button></div>
+<p class="notice">يلزم إنشاء حساب حقيقي بالبريد الإلكتروني وكلمة مرور. بيانات المعاينة القديمة لم تعد صالحة للدخول.</p><div class="actions"><button class="mutedbtn" onclick="registerDriver()">إنشاء حساب سائق</button><button class="mutedbtn" onclick="registerCustomer()">تفعيل حساب عميل</button></div>
+<div id="loginError" class="notice" style="color:#b42318"></div>
+</section>
+
+<section id="changePass" class="card hidden">
+<h2>إنشاء كلمة مرور جديدة</h2><p>هذه أول مرة تدخل فيها. غيّر كلمة المرور الأولية حتى تحافظ على خصوصية حسابك.</p>
+<label>كلمة المرور الجديدة</label><input id="newPass" type="password" placeholder="أدخل كلمة مرور جديدة">
+<label>تأكيد كلمة المرور</label><input id="newPass2" type="password" placeholder="أعد كتابة كلمة المرور">
+<div class="actions"><button class="primary" onclick="saveNewPass()">حفظ ومتابعة</button><button class="mutedbtn" onclick="logout()">إلغاء</button></div><div id="passError" class="notice"></div>
+</section>
+
+<section id="driver" class="hidden">
+<div class="topline"><h2>مساحة السائق</h2><p class="subcopy">كل عملائك وحساباتهم أمامك — نظّمها وتابعها من مكان واحد.</p><button class="mutedbtn" onclick="logout()">خروج آمن ↗</button></div>
+<div class="grid">
+<div class="stat"><small>إجمالي المتبقي</small><strong id="totalDue">0.000 ر.ع</strong></div>
+<div class="stat"><small>عدد العملاء</small><strong id="countCustomers">0</strong></div>
+<div class="stat"><small>حسابات تم الدفع</small><strong id="paidCount">0</strong></div>
+</div>
+<div class="card">
+<h2>عميل جديد؟ أضِفه الآن</h2><p class="subcopy">أنشئ حساباً جديداً خلال لحظات، وسيحصل العميل على رقم دخول خاص به.</p>
+<div class="grid"><div><label>اسم العميل</label><input id="newName" placeholder="مثال: أحمد"></div><div><label>رقم العميل</label><input id="newId" placeholder="مثال: 103"></div><div><label>بريد العميل الإلكتروني</label><input id="newCustomerEmail" type="email" placeholder="customer@example.com"></div><div><label>رمز / إيموجي خاص</label><input id="newIcon" placeholder="مثال: 🚐 أو ⭐" maxlength="8"></div></div>
+<p class="notice">أدخل بريداً إلكترونياً يخص العميل. سيُنشئ العميل حسابه بنفسه بكلمة مرور خاصة، ثم يربط حسابه برقم العميل.</p>
+<div class="actions"><button class="primary" onclick="addCustomer()">إنشاء حساب العميل</button></div><div id="addError" class="notice"></div>
+</div>
+<div class="card"><h2>قائمة عملائك</h2><p class="subcopy">ابحث عن العميل وافتح حسابه لإضافة دين أو تسجيل دفعة.</p><input id="filter" placeholder="اكتب اسم العميل أو رقمه للعثور عليه بسرعة" oninput="renderCustomers()"><div id="customerList"></div></div>
+<div id="manage" class="card hidden">
+<div class="topline"><h2 id="manageTitle">حساب العميل</h2><button class="mutedbtn" onclick="closeManage()">إغلاق</button></div>
+<div class="grid"><div class="stat"><small>إجمالي الدين المسجل</small><strong id="mTotal">0.000</strong></div><div class="stat"><small>المدفوع</small><strong id="mPaid">0.000</strong></div><div class="stat"><small>المتبقي</small><strong id="mDue">0.000</strong></div></div>
+<label>إضافة مبلغ جديد إلى الحساب (ر.ع)</label><input id="debtAmount" type="number" min="0.001" step="0.001" placeholder="0.000">
+<div class="actions"><button class="primary" onclick="addDebt()">إضافة الدين للحساب</button></div>
+<label>هل استلمت دفعة؟ سجّل المبلغ هنا (ر.ع)</label><input id="paymentAmount" type="number" min="0.001" step="0.001" placeholder="مثال: 5.900">
+<label>تعديل المتبقي: أدخل المبلغ المراد تخفيضه (ر.ع)</label><input id="reductionAmount" type="number" min="0.001" step="0.001" placeholder="مثال: 5.900">
+<div class="actions"><button class="primary" onclick="addPayment()">تأكيد استلام الدفعة</button><button class="gold" onclick="markPaid()">تأكيد السداد الكامل ✓</button></div>
+<div class="actions"><button class="danger" onclick="reduceDebt()">تخفيض من المبلغ المتبقي</button></div>
+<p class="notice">مثال: إذا كان المتبقي 16.900 ر.ع وأدخل السائق 5.900 ر.ع كتخفيض، يصبح المتبقي 11.000 ر.ع. يُحفظ التخفيض في سجل العمليات.</p>
+<label>الأرشيف السنوي</label><div class="grid"><div><label>السنة</label><select id="archiveYear" onchange="renderArchive()"></select></div><div class="stat"><small>رصيد نهاية السنة</small><strong id="archiveBalance">0.000 ر.ع</strong></div></div><div id="archiveRows"></div><div class="actions"><button class="gold" onclick="rolloverYear()">ترحيل الأرصدة إلى السنة التالية</button></div><label>تغيير الرمز الخاص</label><input id="editIcon" maxlength="8" placeholder="رمز العميل">
+<div class="actions"><button class="mutedbtn" onclick="saveIcon()">حفظ الرمز</button><button class="mutedbtn" onclick="resetCustomerPass()">إعادة كلمة المرور إلى رقم العميل</button></div>
+<h3 style="margin-top:20px">كل الحركات مسجلة هنا</h3><p class="subcopy">يمكنك الرجوع إلى تفاصيل كل عملية وتاريخها.</p><div id="manageHistory"></div>
+</div>
+</section>
+
+<section id="customer" class="hidden">
+<div class="topline"><h2>مرحباً بك في حسابك</h2><p class="subcopy">هنا تجد ملخص حسابك وكل ما تم تسجيله من عمليات.</p><button class="mutedbtn" onclick="logout()">خروج آمن ↗</button></div>
+<div class="card">
+<div class="row"><div><div id="myName" style="font-size:19px;font-weight:bold"></div><small id="myNumber" class="notice"></small></div><div id="myIcon" class="avatar">👤</div></div>
+<p class="notice">هذا الحساب خاص بك. لا يمكنك الاطلاع على حسابات العملاء الآخرين.</p>
+<div class="grid"><div class="stat"><small>إجمالي الدين</small><strong id="cTotal">0.000 ر.ع</strong></div><div class="stat"><small>المبلغ المدفوع</small><strong id="cPaid">0.000 ر.ع</strong></div><div class="stat"><small>المتبقي</small><strong id="cDue">0.000 ر.ع</strong></div></div>
+<div class="row" style="margin-top:14px"><b>حالة الحساب</b><span id="myStatus" class="pill">قيد السداد</span></div>
+</div>
+<div class="card"><h2>حركة حسابك</h2><p class="subcopy">تابع تفاصيل الديون والدفعات السابقة بكل وضوح.</p><div id="customerHistory"></div></div>
+</section>
+<div class="warn"><b>مهم:</b> هذه النسخة تتصل بخادم Supabase وتستخدم تسجيل الدخول الحقيقي وصلاحيات قاعدة البيانات. اختبرها ببيانات تجريبية أولاً قبل إدخال بيانات مالية حقيقية.</div>
+</main>
+<footer>ميزان MIZAN © الإصدار 0.9 — قاعدة بيانات سحابية</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://ingxdolexilgguqkxoxk.supabase.co';
+const SUPABASE_KEY='sb_publishable_YJ2IeGfNqRsduntCXIQ0Ig_VJelGEBt';
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null, role=null, driverId=null, selected=null, customerRows=[];
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toFixed(3)+' ر.ع';
+const dateNow=()=>new Date().toLocaleString('ar-OM');
+const safe=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const err=(id,msg)=>$(id).textContent=msg||'';
+function show(id){['login','changePass','driver','customer'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden')}
+function due(c){return Math.max(0,Number(c.total||0)-Number(c.paid||0)-Number(c.reductions||0))}
+async function call(p){const {data,error}=await p;if(error)throw error;return data}
+async function registerDriver(){err('loginError','حساب السائق يُنشأ ويُعتمد من لوحة الإدارة فقط. استخدم البريد المعتمد وكلمة المرور التي أعددتها لتسجيل الدخول. لا يمكن إنشاء حساب سائق جديد من هذه الصفحة.')}
+async function registerCustomer(){const email=$('loginId').value.trim().toLowerCase(),password=$('loginPass').value;try{let session=(await sb.auth.getSession()).data.session;if(!session){if(!email||password.length<10)return err('loginError','أدخل بريد العميل وكلمة مرور لا تقل عن 10 أحرف.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{mizan_account_type:'customer'}}});if(error)throw error;if(!data.user)throw new Error('تعذر إنشاء الحساب.');if(!data.session){err('loginError','تم إنشاء الحساب. أكّد البريد الإلكتروني، ثم سجّل الدخول واضغط «تفعيل حساب عميل».');return}session=data.session}const no=prompt('أدخل رقم العميل الذي أعطاك إياه السائق:');if(!no)return;await call(sb.rpc('claim_customer_account',{p_customer_no:no.trim()}));await enter(session.user,'customer');}catch(e){err('loginError',e.message)}}
+async function loginNow(){err('loginError','');const email=$('loginId').value.trim().toLowerCase(),password=$('loginPass').value;try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;const d=await sb.from('drivers').select('user_id').eq('user_id',data.user.id).maybeSingle();if(d.error)throw d.error;if(d.data){await enter(data.user,'driver');return}const c=await sb.from('customers').select('id,customer_no,name,icon').eq('auth_user_id',data.user.id).maybeSingle();if(c.error)throw c.error;if(c.data){await enter(data.user,'customer');return}throw new Error('تم تسجيل الدخول، لكن هذا المستخدم غير مرتبط بملف سائق أو عميل. إذا كنت عميلاً فاضغط «تفعيل حساب عميل» وأدخل رقم العميل الذي أعطاك إياه السائق.');}catch(e){err('loginError',e.message)}}
+async function enter(u,r){user=u;role=r;driverId=r==='driver'?u.id:null;if(r==='driver'){show('driver');await renderDriver()}else{show('customer');await renderCustomer()}}
+async function logout(){await sb.auth.signOut();user=null;role=null;selected=null;show('login')}
+async function addCustomer(){const name=$('newName').value.trim(),no=$('newId').value.trim(),email=$('newCustomerEmail').value.trim().toLowerCase(),icon=$('newIcon').value.trim()||'👤';try{if(!name||!no||!email)throw new Error('أدخل الاسم ورقم العميل وبريده الإلكتروني.');await call(sb.from('customers').insert({driver_id:user.id,name,customer_no:no,icon,login_email:email}));$('newName').value=$('newId').value=$('newCustomerEmail').value=$('newIcon').value='';err('addError','تمت إضافة العميل. اطلب منه إنشاء حسابه بالبريد المسجل ثم تفعيل حسابه برقم العميل.');await renderDriver()}catch(e){err('addError',e.message)}}
+async function fetchCustomers(){const rows=await call(sb.from('customers').select('id,driver_id,customer_no,name,icon,auth_user_id').eq('driver_id',user.id).order('name'));const ids=rows.map(x=>x.id);if(!ids.length)return rows.map(x=>({...x,total:0,paid:0,reductions:0,history:[]}));const debts=await call(sb.from('debts').select('id,customer_id,amount,debt_year,description,created_at').in('customer_id',ids));const debtIds=debts.map(x=>x.id);const pays=debtIds.length?await call(sb.from('payments').select('id,debt_id,customer_id,amount,paid_at,note').in('debt_id',debtIds)):[];const adj=await call(sb.from('debt_adjustments').select('id,customer_id,amount,adjustment_year,reason,created_at').in('customer_id',ids));return rows.map(c=>{const ds=debts.filter(x=>x.customer_id===c.id),ps=pays.filter(x=>x.customer_id===c.id),as=adj.filter(x=>x.customer_id===c.id);return {...c,total:ds.reduce((s,x)=>s+Number(x.amount),0),paid:ps.reduce((s,x)=>s+Number(x.amount),0),reductions:as.reduce((s,x)=>s+Number(x.amount),0),debts:ds,payments:ps,adjustments:as,history:[...ds.map(x=>({type:'إضافة دين',amount:x.amount,date:x.created_at})),...ps.map(x=>({type:'دفعة مستلمة',amount:x.amount,date:x.paid_at})),...as.map(x=>({type:'تخفيض من الدين',amount:x.amount,date:x.created_at}))].sort((a,b)=>new Date(b.date)-new Date(a.date))}})}
+async function renderDriver(){try{customerRows=await fetchCustomers();$('totalDue').textContent=money(customerRows.reduce((s,c)=>s+due(c),0));$('countCustomers').textContent=customerRows.length;$('paidCount').textContent=customerRows.filter(c=>due(c)===0&&c.total>0).length;renderCustomers()}catch(e){alert('تعذر تحميل حسابات العملاء: '+e.message)}}
+function renderCustomers(){const q=($('filter').value||'').trim().toLowerCase(),el=$('customerList');el.innerHTML='';customerRows.filter(c=>(c.name+c.customer_no).toLowerCase().includes(q)).forEach(c=>{const d=document.createElement('div');d.className='customer';d.innerHTML=`<div class="avatar">${safe(c.icon)}</div><div class="customer-info"><b>${safe(c.name)}</b><small>رقم العميل: ${safe(c.customer_no)} · المتبقي: ${money(due(c))}</small></div><span class="pill ${due(c)===0&&c.total>0?'paid':'due'}">${due(c)===0&&c.total>0?'تم الدفع':'قيد السداد'}</span><button class="mutedbtn">إدارة</button>`;d.querySelector('button').onclick=()=>openManage(c.id);el.appendChild(d)})}
+function openManage(id){selected=id;const c=customerRows.find(x=>x.id===id);if(!c)return;$('manage').classList.remove('hidden');$('manageTitle').textContent=c.icon+' '+c.name+' — '+c.customer_no;$('editIcon').value=c.icon;renderManage();$('manage').scrollIntoView({behavior:'smooth'});}
+function closeManage(){$('manage').classList.add('hidden');selected=null}
+function historyHtml(c){if(!c.history?.length)return '<p class="notice">لا توجد عمليات حتى الآن.</p>';return c.history.map(h=>`<div class="history"><div class="row"><b>${safe(h.type)}</b><b>${money(h.amount)}</b></div><small>${safe(new Date(h.date).toLocaleString('ar-OM'))}</small></div>`).join('')}
+function renderManage(){const c=customerRows.find(x=>x.id===selected);if(!c)return;$('mTotal').textContent=money(c.total);$('mPaid').textContent=money(c.paid);$('mDue').textContent=money(due(c));$('manageHistory').innerHTML=historyHtml(c);renderArchive()}
+async function addDebt(){const c=customerRows.find(x=>x.id===selected),n=Number($('debtAmount').value);try{if(!c||!Number.isFinite(n)||n<=0)throw new Error('أدخل مبلغاً صحيحاً.');await call(sb.from('debts').insert({driver_id:user.id,customer_id:c.id,amount:n,debt_year:new Date().getFullYear()}));$('debtAmount').value='';await renderDriver();renderManage()}catch(e){alert(e.message)}}
+async function addPayment(){const c=customerRows.find(x=>x.id===selected),n=Number($('paymentAmount').value);try{if(!c||!Number.isFinite(n)||n<=0)throw new Error('أدخل مبلغاً صحيحاً.');if(n>due(c)+0.000001)throw new Error('المبلغ أكبر من المتبقي.');await call(sb.rpc('record_customer_payment',{p_customer_id:c.id,p_amount:n,p_note:null}));$('paymentAmount').value='';await renderDriver();renderManage()}catch(e){alert(e.message)}}
+async function reduceDebt(){const c=customerRows.find(x=>x.id===selected),n=Number($('reductionAmount').value);try{if(!c||!Number.isFinite(n)||n<=0)throw new Error('أدخل مبلغاً صحيحاً.');if(n>due(c)+0.000001)throw new Error('لا يمكن تخفيض مبلغ أكبر من المتبقي.');if(!confirm('تأكيد تخفيض '+money(n)+' من الدين المتبقي؟'))return;await call(sb.from('debt_adjustments').insert({driver_id:user.id,customer_id:c.id,amount:n,adjustment_year:new Date().getFullYear()}));$('reductionAmount').value='';await renderDriver();renderManage()}catch(e){alert(e.message)}}
+async function markPaid(){const c=customerRows.find(x=>x.id===selected);if(!c||due(c)<=0)return alert('لا يوجد مبلغ متبقٍ.');if(!confirm('تأكيد تسجيل سداد كامل المتبقي؟'))return;try{await call(sb.rpc('record_customer_payment',{p_customer_id:c.id,p_amount:due(c),p_note:'تم الدفع بالكامل'}));await renderDriver();renderManage()}catch(e){alert(e.message)}}
+async function saveIcon(){const c=customerRows.find(x=>x.id===selected);try{await call(sb.from('customers').update({icon:$('editIcon').value.trim()||'👤'}).eq('id',c.id));await renderDriver();renderManage()}catch(e){alert(e.message)}}
+async function resetCustomerPass(){alert('لأمان الحسابات، لا يعاد تعيين كلمات المرور من لوحة السائق. على العميل استخدام خيار استعادة كلمة المرور بالبريد الإلكتروني.')}
+async function renderCustomer(){try{const c=await call(sb.from('customers').select('id,customer_no,name,icon').eq('auth_user_id',user.id).single());$('myName').textContent=c.icon+' '+c.name;$('myNumber').textContent='رقم العميل: '+c.customer_no;$('myIcon').textContent=c.icon;const debts=await call(sb.from('debts').select('id,amount,debt_year,created_at').eq('customer_id',c.id));const ids=debts.map(d=>d.id);const pays=ids.length?await call(sb.from('payments').select('debt_id,amount,paid_at').in('debt_id',ids)):[];const adj=await call(sb.from('debt_adjustments').select('amount,created_at').eq('customer_id',c.id));const total=debts.reduce((s,x)=>s+Number(x.amount),0),paid=pays.reduce((s,x)=>s+Number(x.amount),0),red=adj.reduce((s,x)=>s+Number(x.amount),0),balance=Math.max(0,total-paid-red);$('cTotal').textContent=money(total);$('cPaid').textContent=money(paid);$('cDue').textContent=money(balance);$('myStatus').textContent=balance===0&&total>0?'تم الدفع':'قيد السداد';$('myStatus').className='pill '+(balance===0&&total>0?'paid':'due');$('customerHistory').innerHTML=historyHtml({history:[...debts.map(x=>({type:'دين',amount:x.amount,date:x.created_at})),...pays.map(x=>({type:'دفعة',amount:x.amount,date:x.paid_at})),...adj.map(x=>({type:'تخفيض',amount:x.amount,date:x.created_at}))].sort((a,b)=>new Date(b.date)-new Date(a.date))})}catch(e){alert('تعذر تحميل حسابك: '+e.message)}}
+async function renderArchive(){const c=customerRows.find(x=>x.id===selected);if(!c)return;const year=Number($('archiveYear').value||new Date().getFullYear());try{const rows=await call(sb.from('customer_annual_balances').select('*').eq('customer_id',c.id).eq('year',year).maybeSingle());const b=rows||{opening_balance:0,new_debt:0,payments:0,reductions:0,closing_balance:0};$('archiveBalance').textContent=money(b.closing_balance);$('archiveRows').innerHTML=`<div class="history">رصيد أول السنة: <b>${money(b.opening_balance)}</b></div><div class="history">ديون أضيفت: <b>${money(b.new_debt)}</b></div><div class="history">مدفوعات: <b>${money(b.payments)}</b></div><div class="history">تخفيضات: <b>${money(b.reductions)}</b></div>`}catch(e){$('archiveRows').textContent='تعذر تحميل الأرشيف: '+e.message}}
+async function rolloverYear(){const from=Number($('archiveYear').value||new Date().getFullYear());try{const n=await call(sb.rpc('rollover_customer_balances',{p_from_year:from,p_to_year:from+1}));alert('تم ترحيل أرصدة '+n+' عميل إلى سنة '+(from+1));await renderArchive()}catch(e){alert(e.message)}}
+async function saveNewPass(){err('passError','تغيير كلمة المرور يتم من إعدادات الحساب أو عبر استعادة كلمة المرور بالبريد الإلكتروني.')}
+window.loginNow=loginNow;window.registerDriver=registerDriver;window.registerCustomer=registerCustomer;window.logout=logout;window.addCustomer=addCustomer;window.renderCustomers=renderCustomers;window.openManage=openManage;window.closeManage=closeManage;window.addDebt=addDebt;window.addPayment=addPayment;window.reduceDebt=reduceDebt;window.markPaid=markPaid;window.saveIcon=saveIcon;window.resetCustomerPass=resetCustomerPass;window.renderArchive=renderArchive;window.rolloverYear=rolloverYear;window.saveNewPass=saveNewPass;
+const yearSel=$('archiveYear');for(let y=new Date().getFullYear()+2;y>=2020;y--){const o=document.createElement('option');o.value=y;o.textContent=y;yearSel.appendChild(o)}
+sb.auth.getSession().then(async ({data})=>{if(data.session){const u=data.session.user;const d=await sb.from('drivers').select('user_id').eq('user_id',u.id).maybeSingle();if(d.error)throw d.error;if(d.data){await enter(u,'driver');return}const c=await sb.from('customers').select('id').eq('auth_user_id',u.id).maybeSingle();if(c.error)throw c.error;if(c.data){await enter(u,'customer');return}show('login');err('loginError','الجلسة موجودة لكن لم يُربط الحساب بعد. اختر «تفعيل حساب عميل» إذا كنت عميلاً.');}});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('تعذر تفعيل التخزين المؤقت:', err));
+  });
+}
+</script>
+</body></html>
